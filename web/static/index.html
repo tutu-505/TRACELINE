@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRACELINE — Forensic Triage &amp; Unified Timeline Engine</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-logo mono">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="18" rx="2" stroke="#3B82F6" stroke-width="2"/>
+          <path d="M6 9H18M6 13H14M6 17H11" stroke="#E6EDF3" stroke-width="2" stroke-linecap="square"/>
+        </svg>
+        <span>TRACELINE</span>
+      </div>
+      <div class="case-meta">
+        <span id="hdr-case-number" class="case-number mono">CASE</span>
+        <span id="hdr-case-title" class="case-title">Loading investigation...</span>
+        <span id="hdr-investigator" class="case-investigator mono"></span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="hdr-integrity-pill" class="badge badge-info">EVIDENCE: CHECKING</span>
+      <span id="hdr-audit-pill" class="badge badge-info">AUDIT CHAIN: CHECKING</span>
+      <a class="btn btn-primary" href="/api/export/report.html" target="_blank" rel="noopener">Print-Ready Report</a>
+      <a class="btn" href="/api/export/report.html?standalone=1">Download HTML</a>
+      <a class="btn" href="/api/export/report.json">Export JSON</a>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="Workspace Sections">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="overview">
+        Triage Overview &amp; Detections <span id="tab-count-detections" class="tab-count mono">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="timeline">
+        Unified Timeline <span id="tab-count-events" class="tab-count mono">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="custody">
+        Chain of Custody &amp; Audit <span id="tab-count-custody" class="tab-count mono">0</span>
+      </button>
+    </div>
+    <div class="panel-sub mono" id="hdr-noise-summary">Noise filter ready</div>
+  </nav>
+
+  <main class="workspace">
+    <!-- TAB 1: TRIAGE OVERVIEW & DETECTIONS -->
+    <section id="view-overview">
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Events</div>
+          <div id="kpi-total-events" class="kpi-value mono">0</div>
+          <div class="kpi-sub">All artifacts preserved</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Signal Events</div>
+          <div id="kpi-signal-events" class="kpi-value mono">0</div>
+          <div class="kpi-sub">Actionable triage queue</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Noise Suppressed</div>
+          <div id="kpi-noise-pct" class="kpi-value mono">0%</div>
+          <div id="kpi-noise-count" class="kpi-sub mono">0 tagged non-destructively</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">MITRE Detections</div>
+          <div id="kpi-detections" class="kpi-value mono">0</div>
+          <div id="kpi-det-breakdown" class="kpi-sub mono">0 Critical / 0 High</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bookmarks</div>
+          <div id="kpi-bookmarks" class="kpi-value mono">0</div>
+          <div class="kpi-sub">Analyst-tagged evidence</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Custody Status</div>
+          <div id="kpi-custody-status" class="kpi-value mono">--</div>
+          <div id="kpi-custody-sub" class="kpi-sub mono">0 files</div>
+        </div>
+      </div>
+
+      <div class="grid-charts">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">UTC Timeline Activity Histogram</span>
+            <span class="panel-sub mono">Click any bar to filter Unified Timeline by hour</span>
+          </div>
+          <div class="panel-body">
+            <svg id="svg-histogram" class="chart-svg" viewBox="0 0 760 185" role="img" aria-label="Hourly event histogram"></svg>
+            <div id="histogram-tooltip" class="chart-tooltip mono">Hover over a bar to inspect UTC hour signal/noise distribution.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Artifact Source Breakdown</span>
+            <span class="panel-sub mono">Click source to filter timeline</span>
+          </div>
+          <div class="panel-body">
+            <svg id="svg-source-bar" class="source-bar-svg" viewBox="0 0 400 22" role="img" aria-label="Source split bar"></svg>
+            <div id="source-legend" class="source-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Correlated Attack Chains (MITRE ATT&amp;CK Sliding-Window Engine)</span>
+          <span id="detections-summary-sub" class="panel-sub mono">0 chains detected</span>
+        </div>
+        <div class="panel-body">
+          <div id="detections-list" class="detections-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNIFIED TIMELINE -->
+    <section id="view-timeline" class="hidden">
+      <div class="filter-toolbar">
+        <input id="tl-search" class="input search-input mono" type="search" placeholder="FTS5 Search (actors, commands, URLs, raw JSON, Event IDs)..." aria-label="Search timeline">
+        <select id="tl-source" class="select mono" aria-label="Source type filter">
+          <option value="">All Sources</option>
+          <option value="browser_visit">browser_visit</option>
+          <option value="browser_download">browser_download</option>
+          <option value="linux_auth">linux_auth</option>
+          <option value="shell_command">shell_command</option>
+          <option value="windows_event">windows_event</option>
+        </select>
+        <select id="tl-severity" class="select mono" aria-label="Severity filter">
+          <option value="">All Severities</option>
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+          <option value="INFO">INFO</option>
+        </select>
+        <input id="tl-start" class="input mono" type="text" placeholder="Start UTC ISO" aria-label="Start UTC timestamp">
+        <input id="tl-end" class="input mono" type="text" placeholder="End UTC ISO" aria-label="End UTC timestamp">
+        <button id="tl-hide-noise" type="button" class="toggle-chip active">
+          <span>Hide Noise</span>
+          <span id="tl-noise-pct-pill" class="mono">(0%)</span>
+        </button>
+        <button id="tl-bookmarked-only" type="button" class="toggle-chip">Bookmarked Only</button>
+        <span id="tl-event-ids-badge" class="badge badge-tag hidden">CHAIN FILTER</span>
+        <button id="tl-clear-filters" type="button" class="btn">Clear</button>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UTC Timestamp</th>
+                <th>Source</th>
+                <th>Severity</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tl-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar">
+          <div id="tl-page-info" class="mono">0 events</div>
+          <div class="pagination-controls">
+            <button id="tl-prev" type="button" class="btn btn-sm">Prev</button>
+            <span id="tl-page-num" class="mono">Page 1 / 1</span>
+            <button id="tl-next" type="button" class="btn btn-sm">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHAIN OF CUSTODY & AUDIT -->
+    <section id="view-custody" class="hidden">
+      <div id="custody-chain-banner" class="custody-banner">
+        <div class="custody-banner-info">
+          <div id="custody-chain-title" class="custody-title">Cryptographic Audit Chain Status</div>
+          <div id="custody-chain-sub" class="custody-sub mono">Checking...</div>
+        </div>
+        <button id="btn-reverify" type="button" class="btn btn-primary">Re-Verify Integrity</button>
+      </div>
+
+      <div class="custody-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Evidence Artifacts &amp; SHA-256 Verification</span>
+            <span id="custody-files-sub" class="panel-sub mono">0 files</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Filename</th>
+                  <th>Parser</th>
+                  <th>Size</th>
+                  <th>Events</th>
+                  <th>SHA-256 Hash</th>
+                  <th>Integrity</th>
+                  <th>Ingested (UTC)</th>
+                  <th>Source Path</th>
+                </tr>
+              </thead>
+              <tbody id="custody-files-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Hash-Chained Audit Trail Ledger</span>
+            <span id="custody-audit-sub" class="panel-sub mono">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Timestamp (UTC)</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Prev Hash</th>
+                  <th>Entry Hash</th>
+                </tr>
+              </thead>
+              <tbody id="custody-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER EVENT INSPECTOR DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="event-drawer" class="drawer hidden" aria-label="Event Inspector">
+    <div class="drawer-header">
+      <span id="drawer-title" class="drawer-title mono">Event Inspector</span>
+      <button id="drawer-close" type="button" class="btn btn-sm">Close</button>
+    </div>
+    <div class="drawer-body">
+      <div id="drawer-kv" class="kv-grid"></div>
+
+      <div>
+        <div class="kpi-label">Raw Artifact Record (JSON)</div>
+        <pre id="drawer-raw-json" class="raw-json-pre"></pre>
+      </div>
+
+      <div>
+        <div class="kpi-label">Bookmarks &amp; Analyst Notes</div>
+        <div id="drawer-bookmarks-list" class="detections-list"></div>
+      </div>
+
+      <form id="bookmark-form" class="bookmark-form">
+        <div class="kpi-label">Add Bookmark</div>
+        <select id="bm-tag" class="select mono" aria-label="Bookmark tag">
+          <option value="IOC">IOC</option>
+          <option value="Initial Access">Initial Access</option>
+          <option value="Execution">Execution</option>
+          <option value="Persistence">Persistence</option>
+          <option value="Discovery">Discovery</option>
+          <option value="Defense Evasion">Defense Evasion</option>
+          <option value="C2">C2</option>
+          <option value="Benign Verified">Benign Verified</option>
+        </select>
+        <textarea id="bm-note" class="textarea" rows="3" placeholder="Analyst investigative note..."></textarea>
+        <button type="submit" class="btn btn-primary">Save Bookmark</button>
+      </form>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast mono hidden" role="status"></div>
+</body>
+</html>

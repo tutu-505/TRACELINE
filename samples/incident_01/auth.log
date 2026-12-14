@@ -1,0 +1,53 @@
+Dec 10 14:00:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 14:00:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 14:00:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 14:00:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 14:05:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 14:05:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 14:05:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 14:05:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 14:15:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 14:15:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 14:15:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 14:15:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 14:30:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 14:30:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 14:30:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 14:30:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 14:45:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 14:45:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 14:45:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 14:45:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 15:00:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 15:00:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 15:00:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 15:00:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 15:15:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 15:15:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 15:15:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 15:15:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 15:30:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 15:30:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 15:30:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 15:30:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 15:45:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 15:45:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 15:45:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 15:45:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 16:00:01 prod-web-01 CRON[1102]: (root) CMD (   cd / && run-parts --report /etc/cron.hourly)
+Dec 10 16:00:02 prod-web-01 CRON[1102]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 10 16:00:03 prod-web-01 CRON[1102]: pam_unix(cron:session): session closed for user root
+Dec 10 16:00:10 prod-web-01 systemd[1]: Started Session 42 of User jdoe.
+Dec 10 14:08:05 prod-web-01 sshd[2410]: Failed password for invalid user root from 185.220.101.42 port 49110 ssh2
+Dec 10 14:08:22 prod-web-01 sshd[2410]: Failed password for invalid user admin from 185.220.101.42 port 49118 ssh2
+Dec 10 14:08:49 prod-web-01 sshd[2410]: Failed password for invalid user ubuntu from 185.220.101.42 port 49129 ssh2
+Dec 10 14:09:14 prod-web-01 sshd[2410]: Failed password for jdoe from 185.220.101.42 port 49144 ssh2
+Dec 10 14:09:41 prod-web-01 sshd[2410]: Failed password for jdoe from 185.220.101.42 port 49160 ssh2
+Dec 10 14:10:19 prod-web-01 sshd[2410]: Failed password for jdoe from 185.220.101.42 port 49183 ssh2
+Dec 10 14:11:18 prod-web-01 sshd[2410]: Failed password for jdoe from 185.220.101.42 port 49201 ssh2
+Dec 10 14:12:04 prod-web-01 sshd[2455]: Accepted password for jdoe from 185.220.101.42 port 51822 ssh2
+Dec 10 14:12:05 prod-web-01 sshd[2455]: pam_unix(sshd:session): session opened for user jdoe(uid=1000) by (uid=0)
+Dec 10 14:25:30 prod-web-01 sudo:     jdoe : TTY=pts/1 ; PWD=/home/jdoe ; USER=root ; COMMAND=/usr/bin/systemctl enable --now backdoor.service
+Dec 10 14:26:12 prod-web-01 useradd[3841]: new user: name=svc_backup, UID=1009, GID=1009, home=/home/svc_backup, shell=/bin/bash
+Dec 10 15:50:40 prod-web-01 systemd-logind[812]: New session 58 of user jdoe.
+Dec 10 16:05:00 prod-web-01 CRON[4120]: (root) CMD (/usr/lib/sysstat/sa1 1 1)

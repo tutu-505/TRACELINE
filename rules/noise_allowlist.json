@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "NOISE-001",
+      "name": "Routine Linux CRON and Systemd Keepalives",
+      "source_types": ["linux_auth"],
+      "actions": ["cron_exec", "systemd_status", "session_open", "session_close"],
+      "target_regex": "(?i)^(?:CRON|anacron|systemd|pam_unix|/usr/lib/sysstat|run-parts|logrotate).*$",
+      "exclude_if_target_regex": "(?i)(?:/tmp/|/dev/shm|curl|wget|nc\\b|bash\\s+-i|python)",
+      "max_severity": ["INFO"]
+    },
+    {
+      "id": "NOISE-002",
+      "name": "Benign Interactive Shell Navigation and Listing",
+      "source_types": ["shell_command"],
+      "actions": ["exec"],
+      "target_regex": "^\\s*(?:ls(?:\\s+[-alhFrt./~*\\w]+)*|ll|la|cd(?:\\s+[-./~\\w]+)?|pwd|clear|cls|exit|logout|dir|man\\s+[\\w.-]+|cat\\s+README\\.md|git\\s+status|echo\\s+\\$PATH)\\s*$",
+      "exclude_if_target_regex": "(?:&&|\\|\\||;|`|\\$\\(|history\\s+-c|unset\\s+HISTFILE|/var/log)",
+      "max_severity": ["INFO"]
+    },
+    {
+      "id": "NOISE-003",
+      "name": "Allowlisted Developer and Local Documentation Browsing",
+      "source_types": ["browser_visit"],
+      "actions": ["visit"],
+      "target_regex": "^https?://(?:docs\\.python\\.org|github\\.com/explore|localhost|127\\.0\\.0\\.1|news\\.ycombinator\\.com|stackoverflow\\.com/questions|learn\\.microsoft\\.com|support\\.google\\.com)(?:[:/?#]|$)",
+      "exclude_if_target_regex": "(?i)(?:<script|javascript:|\\.sh\\b|\\.ps1\\b|\\.exe\\b|payload|attacker)",
+      "max_severity": ["INFO"]
+    },
+    {
+      "id": "NOISE-004",
+      "name": "Routine Windows Background System Processes",
+      "source_types": ["windows_event"],
+      "actions": ["process_create", "network_connect", "file_create"],
+      "target_regex": "(?i)(?:SearchIndexer\\.exe|MicrosoftEdgeUpdate\\.exe|MpCmdRun\\.exe|backgroundTaskHost\\.exe|RuntimeBroker\\.exe|svchost\\.exe\\s+-k\\s+(?:LocalService|NetworkService|netsvcs))",
+      "exclude_if_target_regex": "(?i)(?:powershell|cmd\\.exe|wevtutil|\\\\Temp\\\\|\\\\ProgramData\\\\|\\.ps1\\b|\\.bat\\b|185\\.)",
+      "max_severity": ["INFO", "LOW"]
+    }
+  ]
+}
